@@ -33,8 +33,11 @@
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
   body{margin:0;font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
-  button{font:inherit;cursor:pointer;min-height:44px}
-  input{font:inherit}
+  button{font:inherit;cursor:pointer;min-height:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  input{font:inherit;font-size:16px}
+  .qtext,.opt .otext,.tf-stmt .stext,.rev .rq,.rev .rans,.feedback{overflow-wrap:anywhere}
+  .feedback{scroll-margin-top:120px;scroll-margin-bottom:96px}
+  @media (prefers-reduced-motion: reduce){.progress-fill{transition:none}}
   .wrap{max-width:1060px;margin:0 auto;padding:20px 16px 64px}
   .hidden{display:none !important}
 
@@ -170,6 +173,87 @@
   .modal p{color:var(--muted);margin:0 0 18px}
   .modal .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
   footer{color:var(--muted);font-size:.84rem;margin-top:34px;text-align:center}
+
+  /* ---------- Điện thoại ---------- */
+  @media (max-width:640px){
+    .wrap{padding:12px max(12px,env(safe-area-inset-left,0px)) calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) max(12px,env(safe-area-inset-right,0px))}
+
+    /* Trang chủ: gọn lại để tới danh sách mã đề nhanh hơn */
+    .hero{padding:14px 0 2px}
+    .hero .school{font-size:.82rem}
+    .hero h1{font-size:1.55rem;margin:.25rem 0 .4rem}
+    .hero p{font-size:.94rem}
+    .chips{gap:6px;margin:12px 0 2px}
+    .chip{padding:5px 10px;font-size:.8rem}
+    .panel{padding:15px;margin-top:12px;border-radius:14px}
+    .panel h2{font-size:1rem}
+    .panel .sub{font-size:.88rem;margin-bottom:10px}
+    .fields{grid-template-columns:1.5fr 1fr;gap:10px}
+    .fields input{padding:10px 11px}
+    .modes{grid-template-columns:1fr 1fr;gap:10px}
+    .mode{padding:12px}
+    .mode strong{font-size:.95rem}
+    .mode span{font-size:.8rem;line-height:1.45}
+    .mode .tag{font-size:.68rem}
+    .exam-sub{font-size:.98rem;margin-top:16px}
+    .exam-sub-note{font-size:.86rem}
+    .exam-grid{grid-template-columns:1fr 1fr;gap:10px}
+    .exam-card{padding:14px;border-radius:14px;gap:5px}
+    .exam-card .code{font-size:1.28rem}
+    .exam-card .meta{font-size:.8rem;line-height:1.45}
+    .exam-card ul{display:none}
+    .start-btn{padding:10px 8px;font-size:.95rem;min-height:46px;white-space:nowrap}
+    .note{font-size:.82rem}
+
+    /* Màn hình làm bài */
+    .topbar{padding:8px 0 9px}
+    .topbar .exam-name{font-size:.98rem}
+    #tb-mode{display:none}
+    .timer{padding:5px 11px;font-size:.95rem}
+    .progress-line{height:6px;margin-top:8px}
+    .progress-txt{font-size:.8rem;margin-top:5px}
+    .qcard{padding:16px 14px;margin-top:12px;border-radius:14px}
+    .qtext{font-size:1.02rem}
+    .qscore{font-size:.8rem}
+    .codebox{padding:11px 12px;margin:11px 0}
+    .codebox pre{font-size:.8rem;line-height:1.55}
+    .opts{gap:8px;margin-top:13px}
+    .opt{padding:12px;gap:10px}
+    .opt .letter{width:28px;height:28px}
+    .opt .otext{font-size:.98rem}
+    .tf-stmt{padding:12px}
+    .tf-btn{min-height:48px;font-size:1rem}
+    .feedback{padding:12px 13px;font-size:.94rem}
+    /* Thanh nút Trước / Tiếp / Nộp bài luôn trong tầm ngón tay cái */
+    #view-quiz .navrow{position:sticky;bottom:0;z-index:20;flex-wrap:nowrap;gap:8px;margin-top:14px;padding:10px 0 calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:var(--bg);border-top:1px solid var(--line)}
+    #view-quiz .navrow .btn{flex:1;padding:11px 6px;font-size:.95rem}
+    #view-quiz .btn.submit{flex:1.15;margin-left:0}
+    .navtitle{margin-top:16px}
+    .navgrid{grid-template-columns:repeat(5,1fr);gap:7px}
+    .navcell{min-height:50px;font-size:.95rem}
+    .navcell small{font-size:.6rem;line-height:1.3}
+
+    /* Kết quả */
+    .score-hero{padding:20px 14px;margin-top:12px}
+    .breakdown{grid-template-columns:1fr;gap:8px;margin-top:12px}
+    .bd{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:12px 14px}
+    .bd .v{font-size:1.12rem;flex:none}
+    .bd .k{margin-top:0}
+    #view-result .navrow{flex-wrap:nowrap;gap:8px}
+    #view-result .navrow .btn{flex:1;padding:11px 6px}
+    .filters{gap:8px}
+    .fbtn{flex:1;padding:8px 6px;font-size:.9rem}
+    .rev{padding:14px}
+    .rev .rexp{padding:9px 11px}
+    .rev ul{padding-left:16px}
+
+    /* Hộp thoại nộp bài trượt từ dưới lên, nút bấm full chiều ngang */
+    .overlay{align-items:flex-end;padding:0}
+    .modal{max-width:none;border-radius:18px 18px 0 0;padding:20px 18px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .modal .row{flex-direction:column-reverse}
+    .modal .row .btn{width:100%}
+    footer{margin-top:24px}
+  }
 </style>
 </head>
 <body>
@@ -283,7 +367,7 @@
     <h2 style="margin:26px 0 0">Xem lại bài làm &amp; lời giải</h2>
     <div class="filters">
       <button class="fbtn" id="flt-all" aria-pressed="true">Tất cả câu</button>
-      <button class="fbtn" id="flt-wrong" aria-pressed="false">Chỉ câu làm sai / chưa làm</button>
+      <button class="fbtn" id="flt-wrong" aria-pressed="false">Chỉ câu sai / chưa làm</button>
     </div>
     <div id="review"></div>
     <footer>Đáp án đối chiếu theo đáp án chính thức của Bộ GD&amp;ĐT (đề chính thức 0515, 0526) và đáp án chính thức kèm bộ đề của Trường THPT Giá Rai (đề thi thử 1101 – 1104).</footer>
@@ -360,7 +444,7 @@ $("mode-practice").addEventListener("click", ()=>setMode("practice"));
       '<li>Thời gian làm bài: 50 phút</li></ul>';
     const btn = document.createElement("button");
     btn.className = "start-btn";
-    btn.textContent = "Bắt đầu làm bài →";
+    btn.textContent = "Bắt đầu →";
     btn.addEventListener("click", ()=>startExam(code));
     card.appendChild(btn);
     grid.appendChild(card);
@@ -426,8 +510,9 @@ function answeredCount(){
 function updateProgress(){
   const n = answeredCount();
   $("tb-fill").style.width = (n/40*100)+"%";
-  let txt = "Đã làm "+n+"/40 câu hỏi (24 câu Phần I + 16 ý Phần II)";
-  if(isOfficial(state.code) && !state.track) txt += " — chưa chọn định hướng Phần II";
+  const small = window.matchMedia("(max-width:640px)").matches;
+  let txt = small ? "Đã làm "+n+"/40 câu/ý" : "Đã làm "+n+"/40 câu hỏi (24 câu Phần I + 16 ý Phần II)";
+  if(isOfficial(state.code) && !state.track) txt += small ? " — chưa chọn định hướng" : " — chưa chọn định hướng Phần II";
   $("tb-progress").textContent = txt;
 }
 
@@ -464,7 +549,10 @@ function codeBox(code, cap){
   return '<div class="codebox"><div class="cap">'+esc(cap||"Đoạn chương trình")+'</div><pre>'+esc(code)+'</pre></div>';
 }
 
-function renderQuestion(){
+function scrollBehavior(){
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+}
+function renderQuestion(scrollTop){
   const exam = DATA[state.code];
   const card = $("qcard");
   const practice = state.mode==="practice";
@@ -529,13 +617,23 @@ function renderQuestion(){
   card.querySelectorAll(".opt").forEach(b=>{
     b.addEventListener("click", ()=>{
       state.mcAns[page.i] = parseInt(b.dataset.oi,10);
-      renderQuestion(); updateProgress();
+      renderQuestion(false); updateProgress();
+      if(practice){
+        const fb = card.querySelector(".feedback.show");
+        if(fb) fb.scrollIntoView({block:"nearest", behavior:scrollBehavior()});
+      }
     });
   });
   card.querySelectorAll(".tf-btn").forEach(b=>{
     b.addEventListener("click", ()=>{
-      state.tfAns[page.i][parseInt(b.dataset.ii,10)] = (b.dataset.val==="true");
-      renderQuestion(); updateProgress();
+      const ii = parseInt(b.dataset.ii,10);
+      state.tfAns[page.i][ii] = (b.dataset.val==="true");
+      renderQuestion(false); updateProgress();
+      if(practice){
+        const stmt = card.querySelectorAll(".tf-stmt")[ii];
+        const fb = stmt ? stmt.querySelector(".feedback.show") : null;
+        if(fb) fb.scrollIntoView({block:"nearest", behavior:scrollBehavior()});
+      }
     });
   });
   card.querySelectorAll("[data-track]").forEach(b=>{
@@ -551,7 +649,7 @@ function renderQuestion(){
   $("btn-prev").disabled = state.cur===0;
   $("btn-next").disabled = state.cur===state.pages.length-1;
   refreshNav();
-  window.scrollTo({top:0, behavior:"smooth"});
+  if(scrollTop!==false) window.scrollTo({top:0, behavior:scrollBehavior()});
 }
 
 $("btn-prev").addEventListener("click", ()=>{ if(state && state.cur>0){ state.cur--; renderQuestion(); }});
