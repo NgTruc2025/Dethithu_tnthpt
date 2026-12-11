@@ -165,6 +165,15 @@
   .strike{color:var(--bad);font-weight:700}
   .good{color:var(--ok);font-weight:700}
 
+  /* Gửi kết quả cho giáo viên */
+  .send-panel{margin-top:16px}
+  .send-btn{width:100%;margin-top:14px;font-size:1rem}
+  .send-status{margin:12px 0 0;font-weight:700;font-size:.95rem}
+  .send-status:empty{display:none}
+  .send-status.ok{color:var(--ok)}
+  .send-status.bad{color:var(--bad)}
+  .fields input:disabled{opacity:.55}
+
   /* modal */
   .overlay{position:fixed;inset:0;background:rgba(8,18,26,.55);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
   .overlay.show{display:flex}
@@ -276,7 +285,7 @@
 
     <div class="panel">
       <h2>Thông tin học sinh</h2>
-      <p class="sub">Không bắt buộc — chỉ để hiển thị trên phiếu kết quả của bạn.</p>
+      <p class="sub">Không bắt buộc — để hiển thị trên phiếu kết quả và điền sẵn khi bạn gửi điểm cho giáo viên.</p>
       <div class="fields">
         <label>Họ và tên
           <input id="inp-name" type="text" placeholder="Ví dụ: Nguyễn Văn A" autocomplete="name" />
@@ -359,6 +368,22 @@
       <div class="bd"><div class="v" id="rs-p2">0 / 4</div><div class="k" id="rs-p2-label">Phần II — Đúng/Sai (4 câu)</div></div>
       <div class="bd"><div class="v" id="rs-time">0:00</div><div class="k">Thời gian làm bài</div></div>
     </div>
+
+    <div class="panel send-panel">
+      <h2>Gửi kết quả cho giáo viên</h2>
+      <p class="sub">Nhập họ tên và lớp rồi bấm gửi để giáo viên ghi nhận điểm bài này.</p>
+      <div class="fields">
+        <label>Họ và tên
+          <input id="send-name" type="text" placeholder="Ví dụ: Nguyễn Văn A" autocomplete="name" />
+        </label>
+        <label>Lớp
+          <input id="send-class" type="text" placeholder="Ví dụ: 12A1" />
+        </label>
+      </div>
+      <button class="btn primary send-btn" id="btn-send">Gửi kết quả cho giáo viên</button>
+      <p class="send-status" id="send-status" role="status" aria-live="polite"></p>
+    </div>
+
     <div class="navrow" style="margin-top:20px">
       <button class="btn primary" id="btn-retry">Làm lại đề này</button>
       <button class="btn" id="btn-home">Chọn đề khác</button>
@@ -394,11 +419,18 @@ const LETTERS = ["A","B","C","D"];
 
 let state = null;
 
+/* Thu điểm về bảng tính của giáo viên (Apps Script) */
+const SEND_ENDPOINT = "https://script.google.com/macros/s/AKfycbx3V9Clf3atpUywEaQ1JyFuS1j_XzVPf45Wrg4y-kRCU3gRR769oa1skRTZaN-gw-qXqQ/exec";
+let lastResult = null;   // kết quả bài vừa nộp, để gửi cho giáo viên
+let sendingResult = false;
+let resultSent = false;
+
 function $(id){ return document.getElementById(id); }
 function esc(s){ const d=document.createElement("div"); d.textContent=s; return d.innerHTML; }
 function fmtScore(x){ return (Math.round(x*100)/100).toString().replace(".", ","); }
 function fmtClock(sec){ sec=Math.max(0,Math.round(sec)); const m=Math.floor(sec/60), s=sec%60; return m+":"+String(s).padStart(2,"0"); }
 function fmtClockFull(sec){ const m=Math.floor(sec/60), s=sec%60; return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0"); }
+function fmtDuration(sec){ sec=Math.max(0,Math.round(sec)); const m=Math.floor(sec/60), s=sec%60; if(m===0) return s+" giây"; if(s===0) return m+" phút"; return m+" phút "+s+" giây"; }
 function isOfficial(code){ return !!(DATA[code] && DATA[code].meta); }
 function trackName(t){ return t==="cs" ? "Khoa học máy tính" : (t==="ict" ? "Tin học ứng dụng" : ""); }
 function groupLabel(g){ return g==="common" ? "Phần chung" : (g==="cs" ? "Khoa học máy tính" : (g==="ict" ? "Tin học ứng dụng" : "")); }
@@ -729,9 +761,89 @@ function finishExam(auto){
     ? "Phần II — Đúng/Sai ("+sc.tfCount+" câu được chấm"+(state.track? ": 2 chung + 2 "+trackName(state.track) : ": chỉ phần chung")+")"
     : "Phần II — Đúng/Sai (4 câu)";
   $("rs-time").textContent = fmtClock(used);
+  lastResult = {
+    maDe: state.code,
+    cheDo: state.mode==="exam" ? "Thi thử" : "Luyện tập",
+    diem: Math.round(sc.total*100)/100,
+    phanI: sc.mcRight+"/24",
+    diemPhanII: Math.round(sc.p2*100)/100,
+    thoiGian: fmtDuration(used)
+  };
+  resetSendForm();
   buildReview("all");
   window.scrollTo(0,0);
 }
+
+/* ---------- Gửi kết quả cho giáo viên ---------- */
+function resetSendForm(){
+  sendingResult = false;
+  resultSent = false;
+  const nameInp = $("send-name"), classInp = $("send-class"), btn = $("btn-send"), st = $("send-status");
+  nameInp.value = state.name || "";
+  classInp.value = state.cls || "";
+  nameInp.disabled = false;
+  classInp.disabled = false;
+  btn.disabled = false;
+  btn.textContent = "Gửi kết quả cho giáo viên";
+  st.className = "send-status";
+  st.textContent = "";
+}
+$("btn-send").addEventListener("click", async ()=>{
+  if(sendingResult || resultSent || !lastResult) return;
+  const nameInp = $("send-name"), classInp = $("send-class"), btn = $("btn-send"), st = $("send-status");
+  const hoTen = nameInp.value.trim(), lop = classInp.value.trim();
+  if(!hoTen || !lop){
+    st.className = "send-status bad";
+    st.textContent = !hoTen && !lop
+      ? "Bạn chưa nhập họ tên và lớp. Hãy nhập đủ rồi bấm gửi nhé."
+      : (!hoTen ? "Bạn chưa nhập họ tên. Hãy nhập họ tên rồi bấm gửi nhé."
+                : "Bạn chưa nhập lớp. Hãy nhập lớp rồi bấm gửi nhé.");
+    (!hoTen ? nameInp : classInp).focus();
+    return;
+  }
+  sendingResult = true;
+  btn.disabled = true;
+  btn.textContent = "Đang gửi…";
+  st.className = "send-status";
+  st.textContent = "";
+  try{
+    await fetch(SEND_ENDPOINT, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        hoTen: hoTen,
+        lop: lop,
+        maDe: lastResult.maDe,
+        cheDo: lastResult.cheDo,
+        diem: lastResult.diem,
+        phanI: lastResult.phanI,
+        diemPhanII: lastResult.diemPhanII,
+        thoiGian: lastResult.thoiGian
+      })
+    });
+    resultSent = true;
+    nameInp.disabled = true;
+    classInp.disabled = true;
+    btn.textContent = "Đã gửi";
+    st.className = "send-status ok";
+    st.textContent = "Đã gửi kết quả cho giáo viên.";
+  }catch(e){
+    btn.disabled = false;
+    btn.textContent = "Gửi kết quả cho giáo viên";
+    st.className = "send-status bad";
+    st.textContent = "Chưa gửi được — có thể do mất mạng. Kiểm tra kết nối rồi bấm gửi lại nhé.";
+  }finally{
+    sendingResult = false;
+  }
+});
+["send-name","send-class"].forEach(id=>{
+  $(id).addEventListener("keydown", e=>{ if(e.key==="Enter") $("btn-send").click(); });
+  $(id).addEventListener("input", ()=>{
+    const st = $("send-status");
+    if(!resultSent && st.classList.contains("bad")){ st.className = "send-status"; st.textContent = ""; }
+  });
+});
 
 /* ---------- Review ---------- */
 let reviewFilter = "all";
