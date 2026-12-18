@@ -419,8 +419,9 @@ const LETTERS = ["A","B","C","D"];
 
 let state = null;
 
-/* Thu điểm về bảng tính của giáo viên (Apps Script) */
-const SEND_ENDPOINT = "https://script.google.com/macros/s/AKfycbx3V9Clf3atpUywEaQ1JyFuS1j_XzVPf45Wrg4y-kRCU3gRR769oa1skRTZaN-gw-qXqQ/exec";
+/* Thu điểm về Google Form của giáo viên, liên kết Sheet theo dõi (18/12/2026) */
+const SEND_FORM_ACTION = "https://docs.google.com/forms/d/e/1FAIpQLScIhTJ7JxkVGafzX2oAeZJUTz14SeGKZJzdy7imrgD3GUwLuQ/formResponse";
+const SEND_FORM_FIELDS = { hoTen:"entry.559969966", lop:"entry.1540487317", maDe:"entry.862905761", cheDo:"entry.1519146197", diemPhanI:"entry.585091092", diemPhanII:"entry.556540654", diem:"entry.46450050", thoiGian:"entry.1174311960" };
 let lastResult = null;   // kết quả bài vừa nộp, để gửi cho giáo viên
 let sendingResult = false;
 let resultSent = false;
@@ -766,6 +767,7 @@ function finishExam(auto){
     cheDo: state.mode==="exam" ? "Thi thử" : "Luyện tập",
     diem: Math.round(sc.total*100)/100,
     phanI: sc.mcRight+"/24",
+    diemPhanI: Math.round(sc.p1*100)/100,
     diemPhanII: Math.round(sc.p2*100)/100,
     thoiGian: fmtDuration(used)
   };
@@ -807,21 +809,16 @@ $("btn-send").addEventListener("click", async ()=>{
   st.className = "send-status";
   st.textContent = "";
   try{
-    await fetch(SEND_ENDPOINT, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({
-        hoTen: hoTen,
-        lop: lop,
-        maDe: lastResult.maDe,
-        cheDo: lastResult.cheDo,
-        diem: lastResult.diem,
-        phanI: lastResult.phanI,
-        diemPhanII: lastResult.diemPhanII,
-        thoiGian: lastResult.thoiGian
-      })
-    });
+    const fd = new FormData();
+    fd.append(SEND_FORM_FIELDS.hoTen, hoTen);
+    fd.append(SEND_FORM_FIELDS.lop, lop);
+    fd.append(SEND_FORM_FIELDS.maDe, lastResult.maDe);
+    fd.append(SEND_FORM_FIELDS.cheDo, lastResult.cheDo);
+    fd.append(SEND_FORM_FIELDS.diemPhanI, lastResult.diemPhanI + " (" + lastResult.phanI + " câu)");
+    fd.append(SEND_FORM_FIELDS.diemPhanII, lastResult.diemPhanII);
+    fd.append(SEND_FORM_FIELDS.diem, lastResult.diem);
+    fd.append(SEND_FORM_FIELDS.thoiGian, lastResult.thoiGian);
+    await fetch(SEND_FORM_ACTION, { method: "POST", mode: "no-cors", body: fd });
     resultSent = true;
     nameInp.disabled = true;
     classInp.disabled = true;
