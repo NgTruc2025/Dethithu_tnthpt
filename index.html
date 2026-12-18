@@ -72,6 +72,7 @@
   .exam-card ul{margin:2px 0 6px;padding-left:18px;color:var(--muted);font-size:.9rem}
   .start-btn{margin-top:auto;background:var(--primary);color:var(--primary-ink);border:none;border-radius:11px;padding:12px 18px;font-weight:700;font-size:1rem;min-height:48px}
   .start-btn:active{transform:translateY(1px)}
+  .start-btn:disabled{background:#cbd5e1;color:#64748b;cursor:not-allowed}
   .note{color:var(--muted);font-size:.86rem;margin-top:14px}
 
   .exam-sub{font-weight:800;font-size:1.02rem;margin:20px 0 2px}
@@ -292,7 +293,7 @@ table.codetable pre{margin:0;font-family:"JetBrains Mono",ui-monospace,monospace
 
     <div class="panel">
       <h2>Thông tin học sinh</h2>
-      <p class="sub">Không bắt buộc — để hiển thị trên phiếu kết quả và điền sẵn khi bạn gửi điểm cho giáo viên.</p>
+      <p class="sub"><strong>Bắt buộc:</strong> nhập họ tên và lớp trước, sau đó mới chọn được mã đề để bắt đầu làm bài.</p>
       <div class="fields">
         <label>Họ và tên
           <input id="inp-name" type="text" placeholder="Ví dụ: Nguyễn Văn A" autocomplete="name" />
@@ -301,6 +302,7 @@ table.codetable pre{margin:0;font-family:"JetBrains Mono",ui-monospace,monospace
           <input id="inp-class" type="text" placeholder="Ví dụ: 12A1" />
         </label>
       </div>
+      <p class="send-status bad" id="info-status" role="status" aria-live="polite">Hãy nhập họ tên và lớp để mở các mã đề.</p>
     </div>
 
     <div class="panel">
@@ -468,6 +470,26 @@ function setMode(m){
 $("mode-exam").addEventListener("click", ()=>setMode("exam"));
 $("mode-practice").addEventListener("click", ()=>setMode("practice"));
 
+function studentInfoOk(){
+  return $("inp-name").value.trim().length>0 && $("inp-class").value.trim().length>0;
+}
+function updateStartButtons(){
+  const ok = studentInfoOk();
+  document.querySelectorAll(".start-btn").forEach(btn=>{
+    btn.disabled = !ok;
+    btn.textContent = ok ? "Bắt đầu →" : "Nhập họ tên và lớp trước";
+  });
+  const st = $("info-status");
+  if(ok){ st.className = "send-status ok"; st.textContent = "Đã đủ thông tin — bạn chọn mã đề bên dưới để bắt đầu."; }
+  else{
+    st.className = "send-status bad";
+    st.textContent = !$("inp-name").value.trim() && !$("inp-class").value.trim()
+      ? "Hãy nhập họ tên và lớp để mở các mã đề."
+      : (!$("inp-name").value.trim() ? "Bạn chưa nhập họ tên." : "Bạn chưa nhập lớp.");
+  }
+}
+["inp-name","inp-class"].forEach(id=> $(id).addEventListener("input", updateStartButtons));
+
 (function buildExamCards(){
   Object.keys(DATA).forEach(code=>{
     const exam = DATA[code];
@@ -489,10 +511,17 @@ $("mode-practice").addEventListener("click", ()=>setMode("practice"));
     card.appendChild(btn);
     grid.appendChild(card);
   });
+  updateStartButtons();
 })();
 
 /* ---------- Quiz state ---------- */
 function startExam(code){
+  if(!studentInfoOk()){
+    updateStartButtons();
+    (!$("inp-name").value.trim() ? $("inp-name") : $("inp-class")).focus();
+    window.scrollTo(0,0);
+    return;
+  }
   const exam = DATA[code];
   state = {
     code, mode,
