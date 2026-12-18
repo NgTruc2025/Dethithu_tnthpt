@@ -380,7 +380,7 @@ table.codetable pre{margin:0;font-family:"JetBrains Mono",ui-monospace,monospace
 
     <div class="panel send-panel">
       <h2>Gửi kết quả cho giáo viên</h2>
-      <p class="sub">Nhập họ tên và lớp rồi bấm gửi để giáo viên ghi nhận điểm bài này.</p>
+      <p class="sub">Kết quả được tự động gửi cho giáo viên ngay sau khi bạn bấm nộp bài. Nếu gửi chưa thành công, bạn bấm nút bên dưới để gửi lại.</p>
       <div class="fields">
         <label>Họ và tên
           <input id="send-name" type="text" placeholder="Ví dụ: Nguyễn Văn A" autocomplete="name" />
@@ -817,6 +817,7 @@ function finishExam(auto){
   };
   resetSendForm();
   buildReview("all");
+  sendResult(true);
   window.scrollTo(0,0);
 }
 
@@ -834,7 +835,9 @@ function resetSendForm(){
   st.className = "send-status";
   st.textContent = "";
 }
-$("btn-send").addEventListener("click", async ()=>{
+async function sendResult(auto){
+  const btn0 = $("btn-send"), st0 = $("send-status");
+  if(auto){ btn0.disabled = true; btn0.textContent = "Đang tự động gửi kết quả…"; st0.className = "send-status"; st0.textContent = "Đang tự động gửi kết quả cho giáo viên…"; }
   if(sendingResult || resultSent || !lastResult) return;
   const nameInp = $("send-name"), classInp = $("send-class"), btn = $("btn-send"), st = $("send-status");
   const hoTen = nameInp.value.trim(), lop = classInp.value.trim();
@@ -868,16 +871,17 @@ $("btn-send").addEventListener("click", async ()=>{
     classInp.disabled = true;
     btn.textContent = "Đã gửi";
     st.className = "send-status ok";
-    st.textContent = "Đã gửi kết quả cho giáo viên.";
+    st.textContent = auto ? "Đã tự động gửi kết quả cho giáo viên." : "Đã gửi kết quả cho giáo viên.";
   }catch(e){
     btn.disabled = false;
-    btn.textContent = "Gửi kết quả cho giáo viên";
+    btn.textContent = "Gửi lại kết quả cho giáo viên";
     st.className = "send-status bad";
-    st.textContent = "Chưa gửi được — có thể do mất mạng. Kiểm tra kết nối rồi bấm gửi lại nhé.";
+    st.textContent = "Chưa gửi được — có thể do mất mạng. Kiểm tra kết nối rồi bấm nút gửi lại nhé.";
   }finally{
     sendingResult = false;
   }
-});
+}
+$("btn-send").addEventListener("click", ()=>sendResult(false));
 ["send-name","send-class"].forEach(id=>{
   $(id).addEventListener("keydown", e=>{ if(e.key==="Enter") $("btn-send").click(); });
   $(id).addEventListener("input", ()=>{
